@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>For My Mimi 💛</title>
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+  />
+
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-sky: #9bd4f8;
+      --outline: #000;
+      --white: #fff;
+      --grayish: rgba(255, 255, 255, 0.7);
+      --overlay: rgba(255, 255, 255, 0.4);
+      --accent: #1a4ceb;
+      --warm: #ffce94;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: "Press Start 2P", monospace;
+      color: var(--outline);
+      background: var(--bg-sky);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      background: url("https://github.com/user-attachments/assets/a6d24bbd-3d2e-4787-96d6-cbaaa35645e4")
+        no-repeat center center;
+      background-size: cover;
+      z-index: 0;
+      filter: saturate(1.1) contrast(1.05);
+    }
+
+    .container {
+      z-index: 1;
+      background: var(--grayish);
+      border: 4px solid var(--outline);
+      border-radius: 20px;
+      padding: 20px;
+      width: min(90%, 600px);
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      animation: fadeIn 1.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    img {
+      width: 180px;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      border: 4px solid var(--outline);
+      border-radius: 16px;
+      margin-bottom: 20px;
+      background: var(--white);
+      image-rendering: pixelated;
+    }
+
+    .play-btn, .back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent);
+      color: var(--white);
+      border: 4px solid var(--outline);
+      border-radius: 16px;
+      padding: 12px 20px;
+      cursor: pointer;
+      font-size: clamp(12px, 2vw, 14px);
+      margin-bottom: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .play-btn:hover, .back-btn:hover { transform: scale(1.05); }
+
+    .timer {
+      font-size: clamp(10px, 2vw, 13px);
+      margin-bottom: 16px;
+      background: var(--white);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--outline);
+    }
+
+    .message {
+      font-size: clamp(10px, 1.8vw, 13px);
+      line-height: 1.6;
+      background: var(--overlay);
+      border-radius: 12px;
+      padding: 20px;
+      border: 2px solid var(--outline);
+      color: #222;
+    }
+
+    .message i { color: var(--warm); margin: 0 6px; }
+
+    #player {
+      position: absolute;
+      width: 0;
+      height: 0;
+      border: 0;
+    }
+
+    @media (max-width: 500px) {
+      img { width: 140px; }
+      .message { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+
+  <div class="container">
+    <!-- Return Button -->
+    <button class="back-btn" onclick="history.back()">
+      <i class="fa-solid fa-arrow-left"></i>&nbsp; Back
+    </button>
+
+    <img src="https://github.com/user-attachments/assets/4b3f1c24-b364-46ad-af0e-59408b785984" alt="Flower Icon" />
+    <button class="play-btn" id="unmuteBtn"><i class="fa-solid fa-play"></i>&nbsp; Play</button>
+    <div class="timer" id="timer">5:10</div>
+
+     <div class="message"> 
+  <p><i class="fa-solid fa-heart"></i> it wasn’t love at first sight, mommy. it started slow — just us talkin, laughin, gettin to know each oder. but da more i saw who u really are, da more i found myself drawn to u. not just how u look, but how u think, how u move, how u care about things even when u pretend not to.</p>
+  <br />
+  <p>it’s weird, cuz i didn’t expect it to hit me like dis. one day i just realized i was already lookin forward to hearin from u, seein ur name pop up, listenin to how u see da world. u make things feel lighter, more real, like i can actually be myself.</p>
+  <br />
+  <p>n when we talk — whether it’s just random stuff or deep late-night thoughts — it feels like time slows down a bit. i don’t gotta pretend, i don’t gotta hide. u just make it easy to exist beside u.</p>
+  <br />
+  <p>so yeah, roanne, i’m not in love wit just how u look — i’m drawn to everything about u. ur honesty, ur calm, ur chaos, ur softness. every piece of u feels worth stayin for. <i class="fa-solid fa-sun"></i></p>
+</div>
+
+
+    <div id="player"></div>
+  </div>
+
+<script>
+  const btn = document.getElementById('unmuteBtn');
+  const timer = document.getElementById('timer');
+  let totalSeconds = 5 * 60 + 10;
+
+  // Create audio element
+  const audio = new Audio('Muse.mp3');
+  audio.loop = true;
+
+  function updateTimer() {
+    const m = Math.floor(totalSeconds / 60);
+    const s = totalSeconds % 60;
+    timer.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+    if (totalSeconds > 0) {
+      totalSeconds--;
+      setTimeout(updateTimer, 1000);
+    }
+  }
+
+  btn.addEventListener('click', () => {
+    btn.innerHTML = '<i class="fa-solid fa-heart"></i>&nbsp; Playing';
+    btn.disabled = true;
+    updateTimer();
+
+    audio.volume = 1.0;
+    audio.play().catch(err => {
+      console.error('Autoplay blocked:', err);
+    });
+  });
+</script>
+</body>
+</html>
